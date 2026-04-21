@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Whack-a-Dr-Pepper</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #f4f4f4;
+  padding: 30px;
+}
+
+h1 { margin-bottom: 5px; }
+
+.score {
+  font-size: 24px;
+  margin: 15px 0;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 120px);
+  gap: 15px;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.hole {
+  width: 120px;
+  height: 120px;
+  background: #ccc;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.can {
+  position: absolute;
+  bottom: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 50px;
+  cursor: pointer;
+  transition: bottom 0.2s;
+}
+
+.can.show {
+  bottom: 20px;
+}
+
+button {
+  padding: 10px 20px;
+  margin-top: 10px;
+  border: none;
+  background: #7a0019;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5c0013;
+}
+
+#restartBtn {
+  display: none;
+}
+
+#message {
+  font-size: 20px;
+  margin-top: 10px;
+  height: 25px;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Whack-a-Dr-Pepper</h1>
+
+<div class="score">Score: <span id="score">0</span></div>
+<div id="message"></div>
+
+<button id="startBtn">Start Game</button>
+<button id="restartBtn">Restart</button>
+
+<div class="board">
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+  <div class="hole"><div class="can">🥤</div></div>
+</div>
+
+<script>
+const cans = document.querySelectorAll('.can');
+const scoreDisplay = document.getElementById('score');
+const message = document.getElementById('message');
+const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+let score = 0;
+let current = null;
+let interval = null;
+let running = false;
+
+function hideAll() {
+  cans.forEach(c => c.classList.remove('show'));
+  current = null;
+}
+
+function showRandom() {
+  hideAll();
+  const index = Math.floor(Math.random() * cans.length);
+  current = cans[index];
+  current.classList.add('show');
+}
+
+function startGame() {
+  if (running) return;
+
+  running = true;
+  score = 0;
+  scoreDisplay.textContent = score;
+  message.textContent = '';
+  startBtn.disabled = true;
+  restartBtn.style.display = "none";
+
+  showRandom();
+  interval = setInterval(showRandom, 700);
+}
+
+function stopGame() {
+  clearInterval(interval);
+  hideAll();
+  running = false;
+  message.textContent = "You reached 5! Click restart.";
+  restartBtn.style.display = "inline-block";
+  startBtn.disabled = false;
+}
+
+function restartGame() {
+  score = 0;
+  scoreDisplay.textContent = score;
+  message.textContent = '';
+  restartBtn.style.display = "none";
+}
+
+cans.forEach(can => {
+  can.addEventListener('click', () => {
+    if (!running) return;
+    if (can !== current) return;
+
+    score++;
+    scoreDisplay.textContent = score;
+
+    if (score === 5) {
+      stopGame();
+    }
+  });
+});
+
+startBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', restartGame);
+</script>
+
+</body>
+</html>
